@@ -181,28 +181,8 @@
       "sameSite": "Lax"
     },
     {
-      "name": "_ga",
-      "value": "GA1.2.931061773.1795870532",
-      "domain": "accounts.snapchat.com",
-      "path": "/snapchat.janus.api.WebLoginService",
-      "expires": -1,
-      "httpOnly": false,
-      "secure": false,
-      "sameSite": "Lax"
-    },
-    {
       "name": "sc_at",
       "value": "v2|H4sIAAAAAAAA/03GwQ2AQAgEwIpIIKyw2I0EqeKK9+u8JlfLGY80ZgSzK/2SMmkcXgGyj0Fvy4oKd+D8qh+BAFxqQAAAAA==",
-      "domain": "accounts.snapchat.com",
-      "path": "/snapchat.janus.api.WebLoginService",
-      "expires": -1,
-      "httpOnly": false,
-      "secure": false,
-      "sameSite": "Lax"
-    },
-    {
-      "name": "_ga_BG6KLX0DBH",
-      "value": "GS2.1.s1796936250$o35$g1$t1796936664$j60$l0$h0",
       "domain": "accounts.snapchat.com",
       "path": "/snapchat.janus.api.WebLoginService",
       "expires": -1,
@@ -221,8 +201,8 @@
       "sameSite": "Lax"
     },
     {
-      "name": "sc_ads_web_session",
-      "value": "a8bc68f9-4154-4c47-af51-bc8eac2f871a",
+      "name": "_sc-sid",
+      "value": "eb630eaf-4da9-4345-aba1-7470c2af0006",
       "domain": "accounts.snapchat.com",
       "path": "/snapchat.janus.api.WebLoginService",
       "expires": -1,
@@ -232,7 +212,7 @@
     },
     {
       "name": "blizzard_web_session_id",
-      "value": "jjvJ7ORKxs/B8KLv",
+      "value": "qXl1IrwtFiXB43r+",
       "domain": "accounts.snapchat.com",
       "path": "/snapchat.janus.api.WebLoginService",
       "expires": -1,
@@ -241,8 +221,28 @@
       "sameSite": "Lax"
     },
     {
-      "name": "_sc-sid",
-      "value": "e9ee5369-cbca-4c32-bb0e-d0d0127e860e",
+      "name": "sc_ads_web_session",
+      "value": "21dc67cc-32e9-41cd-969b-9428bd25a190",
+      "domain": "accounts.snapchat.com",
+      "path": "/snapchat.janus.api.WebLoginService",
+      "expires": -1,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "_ga_BG6KLX0DBH",
+      "value": "GS2.1.s1797026489$o36$g0$t1797026489$j60$l0$h0",
+      "domain": "accounts.snapchat.com",
+      "path": "/snapchat.janus.api.WebLoginService",
+      "expires": -1,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "_ga",
+      "value": "GA1.2.931061773.1795870532",
       "domain": "accounts.snapchat.com",
       "path": "/snapchat.janus.api.WebLoginService",
       "expires": -1,
@@ -252,7 +252,7 @@
     },
     {
       "name": "_scid_r",
-      "value": "tC7ILArckYv09mvwtj3Z05azhLY5Q4y0cSXoIA",
+      "value": "ry7ILArckYv09mvwtj3Z05azhLY5Q4y0cSXoOg",
       "domain": "accounts.snapchat.com",
       "path": "/snapchat.janus.api.WebLoginService",
       "expires": -1,
@@ -272,10 +272,10 @@
     },
     {
       "name": "_GRECAPTCHA",
-      "value": "09AKhCRwgthOXSqnhtbjRwS1xcQJVdGQIjAAVIfj_GK1UPjtRsXa-gqPgpFQ21O8x1bqGa4eWvvHoNK7lmQrCtUQg",
+      "value": "09AKhCRwgbqfHPklm3QD_zzlZJ_Pp2Q5cx3l9hC7auKV7Oc3OMGxd7Td1kgXvq-UbUnCtJOq3jkxyS-PuiMAE4LYs",
       "domain": "www.google.com",
       "path": "/recaptcha",
-      "expires": 1812527173.700252,
+      "expires": 1812578822.085817,
       "httpOnly": true,
       "secure": true,
       "sameSite": "None"
@@ -295,7 +295,7 @@
       "value": "d4dfc946-c7dd-4ce7-bc58-8b3a3e9f4fcd",
       "domain": ".snapchat.com",
       "path": "/",
-      "expires": 1828511187,
+      "expires": 1828562836,
       "httpOnly": false,
       "secure": true,
       "sameSite": "Lax"
@@ -365,7 +365,7 @@
       "value": "CAISOgbWXe2juTrqQy8ji7hn/j3AEWl5S/ia96EBYMPa9v32kif9mpmwMM608yAANo6nxutRQ5UVHSINElE",
       "domain": "accounts.snapchat.com",
       "path": "/",
-      "expires": 1828511177.84096,
+      "expires": 1828562826.155446,
       "httpOnly": true,
       "secure": true,
       "sameSite": "None"
@@ -395,7 +395,7 @@
       "value": "GA1.2.314958478.1795870532",
       "domain": ".snapchat.com",
       "path": "/",
-      "expires": 1797061587,
+      "expires": 1797113235,
       "httpOnly": false,
       "secure": false,
       "sameSite": "Lax"
@@ -601,26 +601,6 @@
       "sameSite": "Lax"
     },
     {
-      "name": "_ga_BG6KLX0DBH",
-      "value": "GS2.1.s1796936250$o35$g1$t1796936664$j60$l0$h0",
-      "domain": ".snapchat.com",
-      "path": "/",
-      "expires": 1831496664.830617,
-      "httpOnly": false,
-      "secure": true,
-      "sameSite": "None"
-    },
-    {
-      "name": "_ga",
-      "value": "GA1.2.931061773.1795870532",
-      "domain": ".snapchat.com",
-      "path": "/",
-      "expires": 1831535187.324396,
-      "httpOnly": false,
-      "secure": false,
-      "sameSite": "Lax"
-    },
-    {
       "name": "sc_at",
       "value": "v2|H4sIAAAAAAAA/03GwQ2AQAgEwIpIIKyw2I0EqeKK9+u8JlfLGY80ZgSzK/2SMmkcXgGyj0Fvy4oKd+D8qh+BAFxqQAAAAA==",
       "domain": ".snapchat.com",
@@ -642,42 +622,72 @@
     },
     {
       "name": "sc_ads_web_session",
-      "value": "a8bc68f9-4154-4c47-af51-bc8eac2f871a",
+      "value": "21dc67cc-32e9-41cd-969b-9428bd25a190",
       "domain": ".snapchat.com",
       "path": "/",
-      "expires": 1796976987,
+      "expires": 1797028635,
       "httpOnly": false,
       "secure": false,
       "sameSite": "Lax"
     },
     {
-      "name": "_sc-sid",
-      "value": "e9ee5369-cbca-4c32-bb0e-d0d0127e860e",
+      "name": "_ga_BG6KLX0DBH",
+      "value": "GS2.1.s1797026489$o36$g0$t1797026489$j60$l0$h0",
       "domain": ".snapchat.com",
       "path": "/",
-      "expires": 1796976988,
+      "expires": 1831586489.607958,
+      "httpOnly": false,
+      "secure": true,
+      "sameSite": "None"
+    },
+    {
+      "name": "_sc-sid",
+      "value": "eb630eaf-4da9-4345-aba1-7470c2af0006",
+      "domain": ".snapchat.com",
+      "path": "/",
+      "expires": 1797028636,
       "httpOnly": false,
       "secure": true,
       "sameSite": "Lax"
     },
     {
       "name": "NID",
-      "value": "CuQBCAESlgEBM9Agl2wmGr7ymPVSrlIm3q66wjs2WhSxlP-ZXOYNeLRrsqYkrmcg3e7idkE4G4exkqAN0Q44QwwR6OK1PJJuxF2-_R71x1z8JOCLxFONfUTuqH5-VjhzN9XopcjFIWHIsbxABI9sFtk1ooreBIlxdyPDf_RBwxaXixCKUn2tXXDLSBkhBSu5v67YOJTOeCA34j9z_JkoATJFAXBKQs8yFqKA6y6C_3_zUEG3PRwMrEI1PgaMsflONZKF_bB6qH2Uq3sWpA3NToqd3Q1IZ8J4WS1711tSRYp85swhpBoG",
+      "value": "CuQBCAESlgEBktb8T1gWwsNDTgEzIpVPT6qyO5utwndj4yrkCiAzZYe6wofz9TGSVqNvVDToaKb8E7Nqnip3iMdyXZgMpaspQ1f5zMVT9-BTf4cdygdyvMNpMNlPSuFiGj3uEEw0ClhGuEiIv6puDjJwA5IkRrexYD1fm2FQi4wYhI_b0Ui2eGkRyR08YlbW24_-dSIEcEVLKrzj9HIoATJFAUbWjh8Yw3HjCyJZnYGtqUwywiTvqLn9CCERxo91HoYZ_L27HRDeybvWljVtCHxQa7jhLhGgin8NO9brynEgkFyR798I",
       "domain": ".google.com",
       "path": "/",
-      "expires": 1812774544.370483,
+      "expires": 1812774544.361348,
       "httpOnly": true,
       "secure": true,
       "sameSite": "None"
     },
     {
       "name": "blizzard_web_session_id",
-      "value": "jjvJ7ORKxs/B8KLv",
+      "value": "qXl1IrwtFiXB43r+",
       "domain": ".snapchat.com",
       "path": "/",
-      "expires": 1796976978,
+      "expires": 1797028626,
       "httpOnly": false,
       "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "_ga",
+      "value": "GA1.2.931061773.1795870532",
+      "domain": ".snapchat.com",
+      "path": "/",
+      "expires": 1831586835.567289,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "canary",
+      "value": "50",
+      "domain": "profile.snapchat.com",
+      "path": "/",
+      "expires": 1797027115.957326,
+      "httpOnly": false,
+      "secure": true,
       "sameSite": "Lax"
     },
     {
@@ -685,37 +695,37 @@
       "value": "1",
       "domain": ".snapchat.com",
       "path": "/",
-      "expires": 1796975229,
+      "expires": 1797026877,
       "httpOnly": false,
       "secure": false,
       "sameSite": "Lax"
     },
     {
       "name": "__Host-sc-authn-session-payload",
-      "value": "Cg0xNzk2OTQ3MjM0OTk0EogB0JpqfI3/GqDudIg1l5tu3N0ifLT21rATKHTDW4DlJ9QT8t1652FsOeJPtIPee2Z5mosnnK0KVIpjtZF3KMD1qiQd7yKS1N8A27IEODnoOw1ag3T1NBHkzswdjGf7kmeoQQiZk8BCyvDwJUDQT/T39NkFg0IWVzCh37PEgS7HPs/lanswwtF6fRoMdgKFTvmGmuepI7Ky",
+      "value": "Cg0xNzk2OTQ3MjM0OTk0EogBk3T7g5rGjDUDtupQ65ACtdC0tSKz7ch5FbK3VCgLE7t+Cq5hfhxJhFvy3UqsQE3ocxl5TbIzO5OD4cv55SoeSHXeudVr1VpOB2uN3hdB3SuwMnPTshltnQwzZU1fmncb9cjmAOqkaCFHrTYLDeB+fkxRnc/OcgIbK/Igl11FYmsMmRfNS2h2mRoMxmVS1eXjLB2LOSci",
       "domain": "accounts.snapchat.com",
       "path": "/",
-      "expires": 1796976917.841241,
+      "expires": 1797028566.156145,
       "httpOnly": true,
       "secure": true,
       "sameSite": "None"
     },
     {
       "name": "g_state",
-      "value": "{\"i_l\":0,\"i_ll\":1796975188203,\"i_b\":\"sy2642jAhtkB0FFcOXRpxbAO6GXiK2PbKmMWWVDus6w\",\"i_e\":{\"enable_itp_optimization\":24},\"i_et\":1796975188203}",
+      "value": "{\"i_l\":0,\"i_ll\":1797026836462,\"i_b\":\"Z8+AfcGLTfD46UpTVAmVURb42bUg/BV30uxCgxSUaho\",\"i_e\":{\"enable_itp_optimization\":24},\"i_et\":1797026836462}",
       "domain": "accounts.snapchat.com",
       "path": "/",
-      "expires": 1812527188,
+      "expires": 1812578836,
       "httpOnly": false,
       "secure": false,
       "sameSite": "Lax"
     },
     {
       "name": "_scid_r",
-      "value": "pi7ILArckYv09mvwtj3Z05azhLY5Q4y0cSXoMQ",
+      "value": "oC7ILArckYv09mvwtj3Z05azhLY5Q4y0cSXoOw",
       "domain": ".snapchat.com",
       "path": "/",
-      "expires": 1831103188,
+      "expires": 1831154836,
       "httpOnly": false,
       "secure": false,
       "sameSite": "Lax"
@@ -727,7 +737,7 @@
       "localStorage": [
         {
           "name": "u_sclid_r",
-          "value": "tJ7lqelQ4CTv5XoO_4DOJswioTMZFVsBunjdZKYuyCwK3JGL9PZr8LY92dOWs4S2OUOMtHEl6DE"
+          "value": "zp7lqelQ4CTv5XoO_4DOJswioTMZFVsBunjdbqAuyCwK3JGL9PZr8LY92dOWs4S2OUOMtHEl6Ds"
         },
         {
           "name": "u_sclid",
@@ -739,7 +749,7 @@
         },
         {
           "name": "_grecaptcha",
-          "value": "09AKhCRwgRXb7XDEmWH4Eu4yhvggrFYimFDkI7lrCZGVkuwQp-XhXHqsvekw5NXsg39HrvOYQo5Y6g_g5JNZOWWE0jGc6-Ue1DT-DJ6VI2eNQeZlQVCFIy256XqEZ2leIL"
+          "value": "09AKhCRwjCQnJ-vYBCM3OgKg_249DlLHII1C_y-wDLhDRml2B74u8Kn5Wu7zdjo4HWrgcX4wBsQvBrtj_buKtFOBSMLFidMRGiITA_kwSgcVP_8oLCHrF0jw_-tLG-JiIz"
         },
         {
           "name": "loglevel",
@@ -776,7 +786,7 @@
         },
         {
           "name": "__paypal_storage__",
-          "value": "{\"id\":\"uid_28dfd83287_mti6ntu6mze\",\"__paypal_session__\":{\"guid\":\"uid_80d41a27aa_mdc6ndq6ntk\",\"created\":1796975099329}}"
+          "value": "{\"id\":\"uid_28dfd83287_mti6ntu6mze\",\"__paypal_session__\":{\"guid\":\"uid_636666be23_mji6mdy6nty\",\"created\":1797026816807}}"
         },
         {
           "name": "_uetvid",
@@ -788,7 +798,7 @@
         },
         {
           "name": "_gcl_ls",
-          "value": "{\"schema\":\"gcl\",\"version\":1,\"gcl_ctr\":{\"value\":{\"value\":29,\"timeouts\":0,\"errors\":9,\"eopCount\":0,\"creationTimeMs\":1796881474422},\"expires\":1804657474422},\"gsid_dc\":{\"value\":{\"joinId\":\"nyVJElTk7m_kBCJkQ41tlmJdJK90wRv_Eg\",\"lastJoinedTimeMs\":1796901836610},\"expires\":1796902136610},\"last_convs\":{\"value\":[{\"random\":1796881474230,\"label\":\"T8-uCPzctIsaENjfr5MD\"}],\"expires\":1804657474236}}"
+          "value": "{\"schema\":\"gcl\",\"version\":1,\"gcl_ctr\":{\"value\":{\"value\":29,\"timeouts\":0,\"errors\":9,\"eopCount\":0,\"creationTimeMs\":1796881474422},\"expires\":1804657474422},\"gsid_dc\":{\"value\":{\"joinId\":\"u3g-vM0T22ayZNGUqaGWuBRxFNGz6SVFDg\",\"lastJoinedTimeMs\":1797026616052},\"expires\":1797026916052},\"last_convs\":{\"value\":[{\"random\":1796881474230,\"label\":\"T8-uCPzctIsaENjfr5MD\"}],\"expires\":1804657474236}}"
         },
         {
           "name": "_uetsid",
@@ -822,7 +832,7 @@
         },
         {
           "name": "rc::f",
-          "value": "0aAI0srIv49xIS7EokQmQ1_zShxzIdnsioRq0Eb6Z2_6xt0n6Nfz2-jgFzJm1jdcBwNj5qCGU"
+          "value": "0aAI0srIs2dbAyNNQmP8uxyv7u-rM6WgZviNWO6HNV04CqyPIYPOwPwBwxCKq8VGSLEbXtBZ4"
         }
       ]
     }
