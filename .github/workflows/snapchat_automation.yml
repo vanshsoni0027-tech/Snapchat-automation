@@ -1,27 +1,26 @@
 name: Snapchat 3x Daily Automated Poster (Spotlight & Story)
 
 on:
-  schedule:
-    # 3 Daily Scheduled Slots (UTC = IST - 5:30):
-    # Slot 1: Morning 10:47 AM IST (05:17 UTC)
-    - cron: '17 5 * * *'
-    # Slot 2: Afternoon 04:47 PM IST (11:17 UTC)
-    - cron: '17 11 * * *'
-    # Slot 3: Night 08:47 PM IST (15:17 UTC)
-    - cron: '17 15 * * *'
-
   workflow_dispatch:
     inputs:
       posts_count:
         description: 'Number of posts to publish in this run'
         required: false
         default: '7'
+      trigger_source:
+        description: 'Trigger source (auto or manual)'
+        required: false
+        default: 'manual'
 
   repository_dispatch:
     types: [auto_post]
 
 permissions:
   contents: write
+
+concurrency:
+  group: snapchat-auto-post
+  cancel-in-progress: false
 
 jobs:
   auto-post:
@@ -70,8 +69,11 @@ jobs:
         env:
           SNAPCHAT_USERNAME: ${{ secrets.SNAPCHAT_USERNAME || 'bakchod_nationn' }}
           SNAPCHAT_PASSWORD: ${{ secrets.SNAPCHAT_PASSWORD || '8003402780' }}
+          ALLOW_PASSWORD_LOGIN: "false"
+          TRIGGER_SOURCE: ${{ github.event.inputs.trigger_source || (github.event_name == 'repository_dispatch' && 'auto' || 'manual') }}
           PYTHONUNBUFFERED: "1"
         run: |
+          set -o pipefail
           COUNT="${{ github.event.inputs.posts_count }}"
           if [ -n "$COUNT" ]; then
             python weekly_scheduler.py "$COUNT" 2>&1 | tee run.log
@@ -87,6 +89,7 @@ jobs:
           path: |
             run.log
             *.log
+            *.png
           retention-days: 7
 
       - name: Commit and Push Updated History & Refreshed Session

@@ -1,0 +1,116 @@
+name: Smart IST Cloud Dispatcher (Zero Laptop Required)
+
+on:
+  schedule:
+    # Runs lightweight 3s check every 30 mins so GitHub queue delays never miss IST windows
+    - cron: '17,47 * * * *'
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  dispatch-if-due:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check IST Posting Window & Dispatch Poster
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          python3 - << 'PY'
+          import json
+          import os
+          import urllib.request
+          from datetime import datetime, timedelta, timezone
+
+          token = os.environ["GH_TOKEN"]
+          repo = os.environ["REPO"]
+          ist_tz = timezone(timedelta(hours=5, minutes=30))
+          now_utc = datetime.now(timezone.utc)
+          now_ist = now_utc.astimezone(ist_tz)
+          mins = now_ist.hour * 60 + now_ist.minute
+
+          windows = [
+              ("morning", 10 * 60 + 35, 14 * 60 + 30),    # 10:35 AM - 02:30 PM IST (Target 10:47 AM)
+              ("afternoon", 16 * 60 + 35, 20 * 60 + 0),   # 04:35 PM - 08:00 PM IST (Target 04:47 PM)
+              ("night", 20 * 60 + 35, 23 * 60 + 55),      # 08:35 PM - 11:55 PM IST (Target 08:47 PM)
+          ]
+
+          current_slot = None
+          for name, start_m, end_m in windows:
+              if start_m <= mins <= end_m:
+                  current_slot = (name, start_m, end_m)
+                  break
+
+          print(f"[*] Current IST: {now_ist.strftime('%Y-%m-%d %H:%M:%S')} | Slot: {current_slot[0] if current_slot else 'outside'}")
+          if not current_slot:
+              print("[i] Outside posting windows. Exiting.")
+              raise SystemExit(0)
+
+          headers = {
+              "Authorization": f"Bearer {token}",
+              "Accept": "application/vnd.github+json",
+              "User-Agent": "SmartISTDispatcher",
+          }
+
+          def gh_get(url):
+              req = urllib.request.Request(url, headers=headers)
+              with urllib.request.urlopen(req, timeout=15) as r:
+                  return json.loads(r.read().decode("utf-8"))
+
+          runs_data = gh_get(f"https://api.github.com/repos/{repo}/actions/workflows/snapchat_automation.yml/runs?per_page=15")
+          slot_name, slot_start, slot_end = current_slot
+          today_str = now_ist.strftime("%Y-%m-%d")
+
+          for r in runs_data.get("workflow_runs", []):
+              if r.get("status") in ("queued", "in_progress", "waiting"):
+                  print(f"[i] Run {r['id']} is already {r['status']}. Skipping.")
+                  raise SystemExit(0)
+              if r.get("conclusion") == "success":
+                  created = datetime.fromisoformat(r["created_at"].replace("Z", "+00:00")).astimezone(ist_tz)
+                  age_sec = (now_utc - created.astimezone(timezone.utc)).total_seconds()
+                  if age_sec < 2700:
+                      print(f"[i] Recent successful run {r['id']} created {int(age_sec)}s ago. Skipping.")
+                      raise SystemExit(0)
+                  if created.strftime("%Y-%m-%d") == today_str:
+                      c_mins = created.hour * 60 + created.minute
+                      if slot_start <= c_mins <= slot_end:
+                          # Ensure that run actually posted to history.json
+                          try:
+                              api_hist_req = urllib.request.Request(
+                                  f"https://api.github.com/repos/{repo}/contents/history.json",
+                                  headers={**headers, "Accept": "application/vnd.github.raw+json"},
+                              )
+                              with urllib.request.urlopen(api_hist_req, timeout=10) as hr:
+                                  hist = json.loads(hr.read().decode("utf-8"))
+                                  items = hist.get("items") or []
+                                  last_ts = items[-1].get("timestamp", 0) if items else 0
+                                  if last_ts:
+                                      last_ist = datetime.fromtimestamp(last_ts, tz=ist_tz)
+                                      l_mins = last_ist.hour * 60 + last_ist.minute
+                                      if last_ist.strftime("%Y-%m-%d") == today_str and slot_start <= l_mins <= slot_end:
+                                          print(f"[i] Slot '{slot_name}' already posted at {last_ist.strftime('%H:%M:%S')} IST. Skipping.")
+                                          raise SystemExit(0)
+                          except Exception as e:
+                              print(f"[!] history.json check warning: {e}")
+
+          payload = json.dumps({
+              "ref": "main",
+              "inputs": {
+                  "posts_count": "7",
+                  "trigger_source": "auto",
+              },
+          }).encode("utf-8")
+
+          dispatch_req = urllib.request.Request(
+              f"https://api.github.com/repos/{repo}/actions/workflows/snapchat_automation.yml/dispatches",
+              data=payload,
+              headers={**headers, "Content-Type": "application/json"},
+              method="POST",
+          )
+          with urllib.request.urlopen(dispatch_req, timeout=15) as resp:
+              print(f"[+] Dispatched snapchat_automation.yml for '{slot_name}' slot (HTTP {resp.status})")
+          PY

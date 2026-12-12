@@ -12,7 +12,7 @@ from config import (
 )
 from scraper import batch_download_unposted
 from media_processor import adapt_media_for_snapchat
-from snapchat_uploader import check_session_exists, open_uploader_page, schedule_single_snap
+from snapchat_uploader import check_session_exists, open_uploader_page, schedule_single_snap, SessionExpiredError
 from history_manager import mark_as_posted
 
 def load_accounts():
@@ -32,9 +32,11 @@ def get_target_count_for_current_run():
     Guarantees at least 7 posts per run as strictly requested by user.
     Can also be overridden by CLI arg: python weekly_scheduler.py 7
     """
-    if len(sys.argv) > 1:
+    for arg in sys.argv[1:]:
+        if arg.startswith("--"):
+            continue
         try:
-            return max(7, int(sys.argv[1]))
+            return max(7, int(arg))
         except ValueError:
             pass
 
@@ -43,9 +45,11 @@ def get_target_count_for_current_run():
 def check_recent_run_guard():
     """
     Prevents duplicate posting if another scheduled trigger already posted in the same pulse window (last 40 mins).
-    Can be bypassed if manual CLI arg is provided.
+    Applied on scheduled runs (--scheduled / TRIGGER_SOURCE=auto), bypassed on manual runs.
     """
-    if len(sys.argv) > 1:
+    trigger_source = os.environ.get("TRIGGER_SOURCE", "").lower()
+    is_scheduled = ("--scheduled" in sys.argv) or (trigger_source == "auto") or (len(sys.argv) <= 1 and trigger_source != "manual")
+    if not is_scheduled:
         return True
 
     if os.path.exists("history.json"):
@@ -130,6 +134,10 @@ def run_pipeline():
                         print(f"[+] Post {item['id']} successfully published on Snapchat!")
                     else:
                         print(f"[-] Could not publish {item['id']}.")
+                except SessionExpiredError as auth_err:
+                    print(f"[!] {auth_err}")
+                    print("[-] Stopping upload batch immediately to prevent repeated login/OTP attempts.")
+                    break
                 except Exception as upload_err:
                     print(f"[!] Upload exception for {item['id']}: {upload_err}")
 
@@ -144,11 +152,17 @@ def run_pipeline():
 
                 time.sleep(5)
 
-            # Auto-save refreshed session state ONLY if uploads succeeded
+            # Auto-save refreshed session state ONLY if uploads succeeded AND auth cookie is intact
             if success_count > 0:
                 try:
-                    context.storage_state(path=SESSION_FILE)
-                    print(f"[+] Session refreshed and saved to {SESSION_FILE}")
+                    state_data = context.storage_state()
+                    has_auth = any("auth-session" in c.get("name", "") for c in state_data.get("cookies", []))
+                    if has_auth:
+                        with open(SESSION_FILE, "w", encoding="utf-8") as sf:
+                            json.dump(state_data, sf, indent=2)
+                        print(f"[+] Authenticated session refreshed and saved to {SESSION_FILE}")
+                    else:
+                        print("[!] Warning: Refreshed storage state missing auth-session cookie; keeping existing state.json.")
                 except Exception as e:
                     print(f"[!] Warning: Could not save storage state: {e}")
             else:

@@ -6,6 +6,11 @@ from config import SESSION_FILE, USER_DATA_DIR
 
 SNAPCHAT_USERNAME = os.environ.get("SNAPCHAT_USERNAME") or "bakchod_nationn"
 SNAPCHAT_PASSWORD = os.environ.get("SNAPCHAT_PASSWORD") or "8003402780"
+ALLOW_PASSWORD_LOGIN = os.environ.get("ALLOW_PASSWORD_LOGIN", "false").lower() == "true"
+
+class SessionExpiredError(Exception):
+    """Raised when Snapchat redirects to login and password login is disabled/blocked to prevent OTP spam."""
+    pass
 
 def check_session_exists():
     """Verifies if state.json or persistent profile is present."""
@@ -15,18 +20,53 @@ def check_session_exists():
         return True
     return False
 
+def _set_checkbox_state(page, label_text, desired_checked):
+    """Ensures a checkbox card matching label_text matches desired_checked without blind toggling."""
+    is_checked = page.evaluate("""(labelText) => {
+        const boxes = Array.from(document.querySelectorAll('input[type="checkbox"]'));
+        for (const cb of boxes) {
+            let p = cb.closest('label') || cb.parentElement?.parentElement;
+            for (let up = 0; up < 3 && p; up++) {
+                if ((p.innerText || '').includes(labelText)) {
+                    return cb.checked;
+                }
+                p = p.parentElement;
+            }
+        }
+        return null;
+    }""", label_text)
+
+    if is_checked is None:
+        loc = page.locator(f'text="{label_text}"')
+        if loc.count() > 0 and loc.first.is_visible() and desired_checked:
+            loc.first.click(force=True)
+            page.wait_for_timeout(800)
+        return
+
+    if is_checked != desired_checked:
+        loc = page.locator(f'text="{label_text}"')
+        if loc.count() > 0 and loc.first.is_visible():
+            loc.first.click(force=True)
+            page.wait_for_timeout(800)
+
 def ensure_logged_in(page, context):
-    """Checks if logged in; if at login screen, logs in automatically with credentials."""
-    for _ in range(8):
+    """Waits for SSO session to load uploader; avoids password login spam unless explicitly allowed."""
+    for _ in range(20):
         current_url = page.url.lower()
-        if "accounts.snapchat.com" in current_url or "login" in current_url:
-            break
         if page.locator('input[type="file"]').count() > 0:
             return
+        if "accounts.snapchat.com/v2/login" in current_url or page.locator('input#username').count() > 0:
+            break
         page.wait_for_timeout(1000)
 
     current_url = page.url.lower()
-    if "accounts.snapchat.com" in current_url or "login" in current_url:
+    if "accounts.snapchat.com" in current_url or "login" in current_url or page.locator('input#username').count() > 0:
+        if not ALLOW_PASSWORD_LOGIN:
+            raise SessionExpiredError(
+                "Snapchat session expired / login screen reached (ALLOW_PASSWORD_LOGIN=false). "
+                "Aborting without submitting credentials to prevent OTP alerts and preserve state.json."
+            )
+
         print(f"[*] Login page detected. Performing automated authentication for user: {SNAPCHAT_USERNAME}...")
         try:
             user_input = page.locator('input#username, input#accountIdentifier, input[name="accountIdentifier"], input[autocomplete="username"]').first
@@ -47,17 +87,13 @@ def ensure_logged_in(page, context):
                 sub_btn.click()
                 page.wait_for_timeout(8000)
 
-            # Navigate back to creator portal after login
             page.goto("https://my.snapchat.com/", wait_until="domcontentloaded", timeout=40000)
             page.wait_for_timeout(5000)
-
-            if os.path.exists(SESSION_FILE):
-                try:
-                    context.storage_state(path=SESSION_FILE)
-                except Exception:
-                    pass
         except Exception as e:
             print(f"[!] Login automation exception: {e}")
+
+        if "accounts.snapchat.com" in page.url.lower() or "login" in page.url.lower():
+            raise SessionExpiredError("Automated login did not reach Creator Portal (OTP/challenge required).")
 
 def open_uploader_page(playwright_instance, headless=True):
     """Launches browser with saved session."""
@@ -104,41 +140,37 @@ def schedule_single_snap(page, media_path, scheduled_dt=None, caption="🔥 #ree
     # 3. Destination:
     if is_photo:
         print("[*] Media is PHOTO: Selecting ONLY 'Post to Public Story' (leaving Spotlight untouched)...")
-        story_box = page.locator('text="Post to Public Story"')
-        if story_box.count() > 0 and story_box.first.is_visible():
-            story_box.first.click(force=True)
-            page.wait_for_timeout(1000)
+        _set_checkbox_state(page, "Post to Spotlight", False)
+        _set_checkbox_state(page, "Post to Public Story", True)
     else:
         print("[*] Media is VIDEO: Selecting BOTH Spotlight and Public Story...")
-        spotlight_opt = page.locator('text="Post to Spotlight"')
-        if spotlight_opt.count() > 0 and spotlight_opt.first.is_visible():
-            print("[*] Selecting Spotlight destination...")
-            spotlight_opt.first.click(force=True)
-            page.wait_for_timeout(1000)
-
-        story_box = page.locator('text="Post to Public Story"')
-        if story_box.count() > 0 and story_box.first.is_visible():
-            print("[*] Selecting Public Story destination...")
-            story_box.first.click(force=True)
-            page.wait_for_timeout(1000)
+        _set_checkbox_state(page, "Post to Spotlight", True)
+        _set_checkbox_state(page, "Post to Public Story", True)
 
     # 4. Disable 'Save to a Public Profile' if present
-    save_profile = page.locator('text="Save to a Public Profile"')
-    if save_profile.count() > 0 and save_profile.is_visible():
-        save_profile.first.click(force=True)
-        page.wait_for_timeout(600)
+    _set_checkbox_state(page, "Save to a Public Profile", False)
 
-    # 5. Select BC Nation in visible profile dropdowns
-    search_inputs = page.locator('input.sds-dropdown-input-selection-search-input').all()
-    for idx, inp in enumerate(search_inputs):
-        if inp.is_visible():
-            print(f"[*] Selecting BC Nation in profile input {idx + 1}...")
-            inp.click(force=True)
-            page.wait_for_timeout(600)
-            bc_item = page.locator('text="BC Nation"').last
-            if bc_item.count() > 0 and bc_item.is_visible():
-                bc_item.click(force=True)
-                page.wait_for_timeout(800)
+    # 5. Select BC Nation in visible multi-select profile dropdowns (excluding Duration)
+    profile_containers = page.locator('.sds-dropdown-input-multiple').all()
+    for idx, container in enumerate(profile_containers):
+        if container.is_visible():
+            if container.locator(':text("BC Nation")').count() > 0:
+                continue
+            inp = container.locator('input.sds-dropdown-input-selection-search-input').first
+            if inp.count() > 0 and inp.is_visible():
+                print(f"[*] Selecting BC Nation in profile input {idx + 1}...")
+                inp.click(force=True)
+                page.wait_for_timeout(600)
+                bc_item = page.locator('[role="option"]:has-text("BC Nation"), .sds-select-item:has-text("BC Nation")')
+                if bc_item.count() > 0 and bc_item.last.is_visible():
+                    bc_item.last.click(force=True)
+                else:
+                    fallback_item = page.locator('text="BC Nation"').last
+                    if fallback_item.count() > 0 and fallback_item.is_visible():
+                        fallback_item.click(force=True)
+                page.wait_for_timeout(600)
+                page.keyboard.press("Escape")
+                page.wait_for_timeout(300)
 
     # 6. Fill caption/description if textarea exists (mainly for video)
     try:
@@ -153,7 +185,7 @@ def schedule_single_snap(page, media_path, scheduled_dt=None, caption="🔥 #ree
     if scheduled_dt:
         dt_str = scheduled_dt.strftime("%Y-%m-%d %H:%M")
         print(f"[*] Applying schedule time: {dt_str}...")
-        schedule_btn = page.locator('button:has-text("Schedule for later"), text="Schedule for later", button:has-text("Schedule")')
+        schedule_btn = page.locator('button:has-text("Schedule for later"), button:has-text("Schedule")')
         if schedule_btn.count() > 0 and schedule_btn.first.is_visible():
             schedule_btn.first.click(force=True)
             page.wait_for_timeout(1000)
@@ -168,13 +200,19 @@ def schedule_single_snap(page, media_path, scheduled_dt=None, caption="🔥 #ree
     if submit_btn.is_enabled():
         btn_label = submit_btn.text_content().strip()
         print(f"[*] Submitting via '{btn_label}' button...")
+        submit_btn.scroll_into_view_if_needed()
+        page.wait_for_timeout(300)
         submit_btn.click()
-        
+
         # Check for success confirmation modal
         confirmed = False
         for _ in range(25):
             page.wait_for_timeout(1000)
-            success_modal = page.locator('text="Success! Your Snap is now live!", text="Success! Your Snap is processing", text="Success! Your post is now live!", text="Your Snap is now live!", text="Your Snap is processing"')
+            success_modal = page.locator(
+                'button:has-text("Continue posting"), '
+                'button:has-text("View Snaps"), '
+                ':text-matches("Success!\\\\s*Your (Snap|post) is (now live|processing)", "i")'
+            )
             if success_modal.count() > 0 and success_modal.first.is_visible():
                 confirmed = True
                 print("[+] Verified: Success confirmation modal appeared!")
@@ -183,13 +221,25 @@ def schedule_single_snap(page, media_path, scheduled_dt=None, caption="🔥 #ree
             if error_toast.count() > 0 and error_toast.first.is_visible():
                 err_text = error_toast.first.text_content().strip()
                 print(f"[!] Upload Error Toast: {err_text}")
+                try:
+                    page.screenshot(path="upload_error_debug.png")
+                except Exception:
+                    pass
                 return False
 
         if not confirmed:
             print("[-] Error: Upload was submitted but success confirmation modal did not appear.")
+            try:
+                page.screenshot(path="upload_timeout_debug.png")
+            except Exception:
+                pass
             return False
 
         return True
     else:
         print("[-] Submit button remained disabled.")
+        try:
+            page.screenshot(path="upload_disabled_debug.png")
+        except Exception:
+            pass
         return False
