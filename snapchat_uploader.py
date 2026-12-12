@@ -21,31 +21,21 @@ def check_session_exists():
     return False
 
 def _set_checkbox_state(page, label_text, desired_checked):
-    """Ensures a checkbox card matching label_text matches desired_checked without blind toggling."""
-    is_checked = page.evaluate("""(labelText) => {
-        const boxes = Array.from(document.querySelectorAll('input[type="checkbox"]'));
-        for (const cb of boxes) {
-            let p = cb.closest('label') || cb.parentElement?.parentElement;
-            for (let up = 0; up < 3 && p; up++) {
-                if ((p.innerText || '').includes(labelText)) {
-                    return cb.checked;
-                }
-                p = p.parentElement;
-            }
-        }
-        return null;
-    }""", label_text)
-
-    if is_checked is None:
+    """Ensures a checkbox matching exact accessible label prefix matches desired_checked."""
+    cb = page.get_by_role("checkbox", name=label_text).first
+    if cb.count() > 0:
+        if cb.is_checked() != desired_checked:
+            cb.click(force=True)
+            page.wait_for_timeout(800)
+            if cb.is_checked() != desired_checked:
+                # Fallback click on visible card text if underlying input intercepts
+                loc = page.locator(f'text="{label_text}"')
+                if loc.count() > 0 and loc.first.is_visible():
+                    loc.first.click(force=True)
+                    page.wait_for_timeout(800)
+    else:
         loc = page.locator(f'text="{label_text}"')
         if loc.count() > 0 and loc.first.is_visible() and desired_checked:
-            loc.first.click(force=True)
-            page.wait_for_timeout(800)
-        return
-
-    if is_checked != desired_checked:
-        loc = page.locator(f'text="{label_text}"')
-        if loc.count() > 0 and loc.first.is_visible():
             loc.first.click(force=True)
             page.wait_for_timeout(800)
 
