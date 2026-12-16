@@ -1,6 +1,7 @@
 import os
 import sys
 import time
+from urllib.parse import urlparse
 from playwright.sync_api import sync_playwright
 from config import SESSION_FILE, USER_DATA_DIR
 
@@ -39,18 +40,28 @@ def _set_checkbox_state(page, label_text, desired_checked):
             loc.first.click(force=True)
             page.wait_for_timeout(800)
 
+def _is_auth_host(url):
+    """Returns True when URL is on Snapchat's auth host (ignoring query string params)."""
+    parsed = urlparse((url or "").lower())
+    return parsed.netloc == "accounts.snapchat.com" or "/login" in parsed.path
+
+
+def _is_portal_host(url):
+    """Returns True when URL is on Creator Portal host (ignoring query string params)."""
+    parsed = urlparse((url or "").lower())
+    return parsed.netloc in ("my.snapchat.com", "profile.snapchat.com")
+
+
 def ensure_logged_in(page, context):
-    """Waits for SSO session to load uploader; avoids password login spam unless explicitly allowed."""
+    """Waits for SSO session to load uploader; logs in with ID/password when enabled."""
     for _ in range(25):
-        current_url = page.url.lower()
         if page.locator('input[type="file"]').count() > 0:
             return
-        if "accounts.snapchat.com/v2/login" in current_url or page.locator('input#username').count() > 0:
+        if _is_auth_host(page.url) and page.locator('input#username, input#accountIdentifier, input[name="accountIdentifier"], input[autocomplete="username"]').count() > 0:
             break
         page.wait_for_timeout(1000)
 
-    current_url = page.url.lower()
-    if "accounts.snapchat.com" in current_url or "login" in current_url or page.locator('input#username').count() > 0:
+    if _is_auth_host(page.url) or page.locator('input#username, input#accountIdentifier').count() > 0:
         if not ALLOW_PASSWORD_LOGIN:
             try:
                 page.screenshot(path="debug_login_redirect.png")
@@ -70,7 +81,7 @@ def ensure_logged_in(page, context):
             next_btn = page.locator('button[type="submit"], button:has-text("Next")').first
             if next_btn.is_visible():
                 next_btn.click()
-                page.wait_for_timeout(4000)
+                page.wait_for_timeout(2000)
 
             pw_input = page.locator('input#password, input[name="password"], input[type="password"]').first
             pw_input.wait_for(state="visible", timeout=20000)
@@ -80,23 +91,23 @@ def ensure_logged_in(page, context):
             if sub_btn.is_visible():
                 sub_btn.click()
 
-            for _ in range(15):
-                if "profile.snapchat.com" in page.url.lower() or page.locator('input[type="file"]').count() > 0:
-                    break
+            for _ in range(30):
+                if page.locator('input[type="file"]').count() > 0:
+                    return
                 page.wait_for_timeout(1000)
 
-            if "accounts.snapchat.com" not in page.url.lower() and "login" not in page.url.lower():
+            if not _is_portal_host(page.url):
                 page.goto("https://my.snapchat.com/", wait_until="domcontentloaded", timeout=40000)
-                for _ in range(15):
+                for _ in range(20):
                     if page.locator('input[type="file"]').count() > 0:
                         return
-                    if "accounts.snapchat.com" in page.url.lower() or "login" in page.url.lower():
+                    if _is_auth_host(page.url):
                         break
                     page.wait_for_timeout(1000)
         except Exception as e:
             print(f"[!] Login automation exception: {e}")
 
-        if "accounts.snapchat.com" in page.url.lower() or "login" in page.url.lower() or page.locator('input[type="file"]').count() == 0:
+        if page.locator('input[type="file"]').count() == 0:
             try:
                 page.screenshot(path="debug_login_challenge.png")
                 body_snippet = (page.locator("body").inner_text() or "")[:240].replace("\n", " | ")

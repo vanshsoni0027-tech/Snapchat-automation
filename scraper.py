@@ -439,8 +439,9 @@ def batch_download_unposted(accounts, target_count=7, **kwargs):
                     print(f"[+] ({len(downloaded_other)}/{needed_other}) Live Media Ready (Playwright): {cand['id']} [{cand['type']}] from @{cand['account']}")
 
     # 3c. Ultimate fallback: 7+ day old recyclable items from history.json
-    if len(downloaded_other) < needed_other:
-        remaining = needed_other - len(downloaded_other)
+    recycle_target = target_count - (1 if pinned_final_item else 0)
+    if len(downloaded_other) < recycle_target:
+        remaining = recycle_target - len(downloaded_other)
         recyclable = get_recyclable_items(max_count=remaining * 2, min_days=7)
         if recyclable:
             print(f"[*] Trying {len(recyclable)} recyclable posts (>=7d old) for remaining {remaining} slots...")
@@ -448,7 +449,7 @@ def batch_download_unposted(accounts, target_count=7, **kwargs):
             if pinned_final_item:
                 seen_ids.add(pinned_final_item["id"])
             for rec in recyclable:
-                if len(downloaded_other) >= needed_other:
+                if len(downloaded_other) >= recycle_target:
                     break
                 rid = rec.get("id")
                 if not rid or rid in seen_ids:
@@ -467,7 +468,7 @@ def batch_download_unposted(accounts, target_count=7, **kwargs):
                     cand["raw_file"] = file_path
                     downloaded_other.append(cand)
                     seen_ids.add(rid)
-                    print(f"[+] ({len(downloaded_other)}/{needed_other}) Recycled Media Ready: {rid}")
+                    print(f"[+] ({len(downloaded_other)}/{recycle_target}) Recycled Media Ready: {rid}")
 
     # 4. Assemble Final Batch
     final_batch = downloaded_other
