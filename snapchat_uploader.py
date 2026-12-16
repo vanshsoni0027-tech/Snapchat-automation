@@ -79,14 +79,30 @@ def ensure_logged_in(page, context):
             sub_btn = page.locator('button[type="submit"], button:has-text("Log In"), button:has-text("Next")').first
             if sub_btn.is_visible():
                 sub_btn.click()
-                page.wait_for_timeout(8000)
 
-            page.goto("https://my.snapchat.com/", wait_until="domcontentloaded", timeout=40000)
-            page.wait_for_timeout(5000)
+            for _ in range(15):
+                if "profile.snapchat.com" in page.url.lower() or page.locator('input[type="file"]').count() > 0:
+                    break
+                page.wait_for_timeout(1000)
+
+            if "accounts.snapchat.com" not in page.url.lower() and "login" not in page.url.lower():
+                page.goto("https://my.snapchat.com/", wait_until="domcontentloaded", timeout=40000)
+                for _ in range(15):
+                    if page.locator('input[type="file"]').count() > 0:
+                        return
+                    if "accounts.snapchat.com" in page.url.lower() or "login" in page.url.lower():
+                        break
+                    page.wait_for_timeout(1000)
         except Exception as e:
             print(f"[!] Login automation exception: {e}")
 
-        if "accounts.snapchat.com" in page.url.lower() or "login" in page.url.lower():
+        if "accounts.snapchat.com" in page.url.lower() or "login" in page.url.lower() or page.locator('input[type="file"]').count() == 0:
+            try:
+                page.screenshot(path="debug_login_challenge.png")
+                body_snippet = (page.locator("body").inner_text() or "")[:240].replace("\n", " | ")
+                print(f"[!] Post-login URL ({page.url}): {body_snippet}")
+            except Exception:
+                pass
             raise SessionExpiredError("Automated login did not reach Creator Portal (OTP/challenge required).")
 
 def open_uploader_page(playwright_instance, headless=True):

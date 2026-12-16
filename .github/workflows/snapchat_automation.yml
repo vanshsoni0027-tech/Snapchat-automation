@@ -69,7 +69,7 @@ jobs:
         env:
           SNAPCHAT_USERNAME: ${{ secrets.SNAPCHAT_USERNAME || 'bakchod_nationn' }}
           SNAPCHAT_PASSWORD: ${{ secrets.SNAPCHAT_PASSWORD || '8003402780' }}
-          ALLOW_PASSWORD_LOGIN: "false"
+          ALLOW_PASSWORD_LOGIN: "true"
           TRIGGER_SOURCE: ${{ github.event.inputs.trigger_source || (github.event_name == 'repository_dispatch' && 'auto' || 'manual') }}
           PYTHONUNBUFFERED: "1"
         run: |
