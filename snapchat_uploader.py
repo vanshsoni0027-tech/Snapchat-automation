@@ -41,7 +41,7 @@ def _set_checkbox_state(page, label_text, desired_checked):
 
 def ensure_logged_in(page, context):
     """Waits for SSO session to load uploader; avoids password login spam unless explicitly allowed."""
-    for _ in range(20):
+    for _ in range(25):
         current_url = page.url.lower()
         if page.locator('input[type="file"]').count() > 0:
             return
@@ -52,6 +52,10 @@ def ensure_logged_in(page, context):
     current_url = page.url.lower()
     if "accounts.snapchat.com" in current_url or "login" in current_url or page.locator('input#username').count() > 0:
         if not ALLOW_PASSWORD_LOGIN:
+            try:
+                page.screenshot(path="debug_login_redirect.png")
+            except Exception:
+                pass
             raise SessionExpiredError(
                 "Snapchat session expired / login screen reached (ALLOW_PASSWORD_LOGIN=false). "
                 "Aborting without submitting credentials to prevent OTP alerts and preserve state.json."
@@ -89,7 +93,11 @@ def open_uploader_page(playwright_instance, headless=True):
     """Launches browser with saved session."""
     browser = playwright_instance.chromium.launch(
         headless=headless,
-        args=["--disable-blink-features=AutomationControlled", "--no-sandbox"],
+        args=[
+            "--disable-blink-features=AutomationControlled",
+            "--disable-features=DeviceBoundSessionCredentials,BoundSessionCredentials",
+            "--no-sandbox",
+        ],
         ignore_default_args=["--enable-automation"]
     )
     context = browser.new_context(

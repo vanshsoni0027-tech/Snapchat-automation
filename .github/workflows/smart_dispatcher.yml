@@ -2,8 +2,11 @@ name: Smart IST Cloud Dispatcher (Zero Laptop Required)
 
 on:
   schedule:
-    # Runs lightweight 3s check every 30 mins so GitHub queue delays never miss IST windows
-    - cron: '17,47 * * * *'
+    # 2 targeted triggers per IST window (6x/day avoids GitHub throttling of */30 crons):
+    # Morning (10:35-14:30 IST): 10:47 AM & 12:47 PM IST (05:17, 07:17 UTC)
+    # Afternoon (16:35-20:00 IST): 04:47 PM & 06:47 PM IST (11:17, 13:17 UTC)
+    # Night (20:35-23:55 IST): 08:47 PM & 10:47 PM IST (15:17, 17:17 UTC)
+    - cron: '17 5,7,11,13,15,17 * * *'
   workflow_dispatch:
 
 permissions:
